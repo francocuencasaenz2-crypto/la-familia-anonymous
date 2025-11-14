@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clan Nueva Escuela</title>
+<style>
+body { background: #0a0a0a; color: #fff; font-family: 'Arial', sans-serif; margin:0; padding:0; }
+header { background: #1b1b1b; padding: 20px; text-align: center; font-size: 2em; color:#8bc34a; text-shadow: 2px 2px #000; }
+section { padding: 20px; }
+h2 { margin-bottom: 10px; color:#aed581; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(200px,1fr)); gap: 15px; }
+.card { background: #1e1e1e; border: 2px solid #8bc34a; border-radius: 10px; padding: 15px; text-align: center; transition: transform 0.3s; }
+.card:hover { transform: scale(1.05); }
+h3 { margin: 10px 0 5px; }
+p { margin: 5px 0; }
+</style>
+</head>
+<body>
+<header>Clan Nueva Escuela</header>
+
+<section>
+<h2>Miembros</h2>
+<div id="miembros" class="grid"></div>
+</section>
+
+<section>
+<h2>Top de Ataques Espejo</h2>
+<div id="topWar" class="grid"></div>
+</section>
+
+<section>
+<h2>Lista Negra</h2>
+<div id="blacklist" class="grid"></div>
+</section>
+
+<section>
+<h2>Expulsados</h2>
+<div id="expelled" class="grid"></div>
+</section>
+
+<script>
+async function cargarMiembros() {
+    const grid = document.getElementById('miembros');
+    try {
+        const res = await fetch('http://localhost:3000/api/clan/escuela');
+        const data = await res.json();
+        grid.innerHTML = '';
+        data.forEach(m => {
+            const div = document.createElement('div');
+            div.classList.add('card');
+            div.innerHTML = `<h3>${m.name}</h3><p>Rol: ${m.role}</p><p>Ayuntamiento: ${m.townHallLevel}</p><p>Exp: ${m.expLevel}</p>`;
+            grid.appendChild(div);
+        });
+    } catch(e){ console.error(e); }
+}
+
+async function cargarTopWar() {
+    const grid = document.getElementById('topWar');
+    try {
+        const res = await fetch('http://localhost:3000/api/top/war/escuela');
+        const data = await res.json();
+        grid.innerHTML = '';
+        data.forEach((m,i)=>{
+            const div = document.createElement('div');
+            div.classList.add('card');
+            div.innerHTML = `<h3>${i+1}. ${m.name}</h3><p>Puntos: ${m.points}</p>`;
+            grid.appendChild(div);
+        });
+    } catch(e){ console.error(e); }
+}
+
+async function cargarBlacklist() {
+    const grid = document.getElementById('blacklist');
+    try {
+        const res = await fetch('http://localhost:3000/api/blacklist');
+        const data = await res.json();
+        grid.innerHTML = '';
+        Object.entries(data).forEach(([tag, obj])=>{
+            const div = document.createElement('div');
+            div.classList.add('card');
+            div.innerHTML = `<h3>${tag}</h3><p>Puntos: ${obj.points}</p>`;
+            grid.appendChild(div);
+        });
+    } catch(e){ console.error(e); }
+}
+
+async function cargarExpelled() {
+    const grid = document.getElementById('expelled');
+    try {
+        const res = await fetch('http://localhost:3000/api/expelled');
+        const data = await res.json();
+        grid.innerHTML = '';
+        Object.entries(data).forEach(([tag, obj])=>{
+            const div = document.createElement('div');
+            div.classList.add('card');
+            div.innerHTML = `<h3>${tag}</h3><p>Total puntos: ${obj.totalPoints}</p><p>Expulsado: ${obj.expelledAt}</p>`;
+            grid.appendChild(div);
+        });
+    } catch(e){ console.error(e); }
+}
+
+function cargarTodo() {
+    cargarMiembros();
+    cargarTopWar();
+    cargarBlacklist();
+    cargarExpelled();
+}
+cargarTodo();
+setInterval(cargarTodo,60000);
+</script>
+</body>
+</html>
